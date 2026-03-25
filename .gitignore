@@ -1,0 +1,48 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+# --- Build Outputs & Compilación  ---
+# Ignora todas las variantes de carpetas build
+**/build/
+intermediates/
+outputs/
+tmp/
+kotlin-classes/
+generated/
+
+# --- Kotlin & Java Compiled ---
+*.class
+*.dex
+*.pyc
+*.pyo
+
+# --- Android Studio Extras ---
+.navigation/
+.externalNativeBuild/
+.cxx/
+*.keystore
+!debug.keystore
+
+# --- Virtual Devices & Captures ---
+*.hprof
+.display/
+captures/
+
+# --- Secrets (Recomendado para tu API Key) ---
+# Si creas un archivo para guardar tu key de API-Sports, ignoralo acá
+secrets.xml
+google-services.json
+
+.idea/
