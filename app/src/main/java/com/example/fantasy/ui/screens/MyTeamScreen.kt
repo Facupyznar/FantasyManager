@@ -1,6 +1,7 @@
 package com.example.fantasy.ui.screens
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -11,291 +12,347 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-private data class PlayerUi(
-    val name: String,
-    val position: String
-)
-
-private val forwards = listOf(
-    PlayerUi("Vinicius", "EI"),
-    PlayerUi("Haaland", "DC"),
-    PlayerUi("Messi", "ED")
-)
-
-private val midfielders = listOf(
-    PlayerUi("Bellingham", "MC"),
-    PlayerUi("Rodri", "MCD"),
-    PlayerUi("De Bruyne", "MC")
-)
-
-private val defenders = listOf(
-    PlayerUi("Theo", "LI"),
-    PlayerUi("Ruben Dias", "DFC"),
-    PlayerUi("Van Dijk", "DFC"),
-    PlayerUi("Hakimi", "LD")
-)
-
-private val goalkeeper = PlayerUi("Alisson", "POR")
+import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
+import com.example.fantasy.R
+import com.example.fantasy.data.model.Player
+import com.example.fantasy.ui.theme.FantasyDimens
+import com.example.fantasy.ui.theme.FantasyTheme
+import com.example.fantasy.ui.theme.FieldBackgroundDark
+import com.example.fantasy.ui.theme.FieldBorder
+import com.example.fantasy.ui.theme.FieldContent
+import com.example.fantasy.ui.theme.FieldGrassDark
+import com.example.fantasy.ui.theme.FieldGrassLight
+import com.example.fantasy.ui.theme.FieldLines
+import com.example.fantasy.ui.theme.PlayerAvatarBackground
+import com.example.fantasy.ui.theme.PlayerBadgeBorder
+import com.example.fantasy.ui.theme.PlayerLabelBackground
+import com.example.fantasy.ui.theme.PlayerPointsBackground
+import com.example.fantasy.ui.theme.StadiumOverlay
+import com.example.fantasy.ui.viewmodel.PlayerViewModel
 
 @Composable
-fun MyTeamScreen(modifier: Modifier = Modifier) {
+fun MyTeamRoute(
+    viewModel: PlayerViewModel = hiltViewModel()
+) {
+    val players by viewModel.players.collectAsState()
+    MyTeamScreen(players = players)
+}
+
+@Composable
+fun MyTeamScreen(
+    players: List<Player>,
+    modifier: Modifier = Modifier
+) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF091B10))
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
+            .background(FieldBackgroundDark)
     ) {
+        Image(
+            painter = painterResource(id = R.drawable.fondo_estadio),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(28.dp))
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFF3E9D4A),
-                            Color(0xFF2F8740),
-                            Color(0xFF276F35)
-                        )
-                    )
-                )
-                .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(28.dp))
+                .background(StadiumOverlay)
         ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val fieldWidth = size.width
-                val fieldHeight = size.height
-                val stripeHeight = fieldHeight / 10f
-                val lineColor = Color.White.copy(alpha = 0.92f)
-                val softLineColor = Color.White.copy(alpha = 0.18f)
-                val strokeWidth = 5.dp.toPx()
-                val thinStroke = 2.dp.toPx()
-                val centerY = fieldHeight / 2f
-                val centerX = fieldWidth / 2f
-
-                for (index in 0..9) {
-                    if (index % 2 == 0) {
-                        drawRect(
-                            color = Color.White.copy(alpha = 0.045f),
-                            topLeft = Offset(0f, index * stripeHeight),
-                            size = Size(fieldWidth, stripeHeight)
-                        )
-                    }
-                }
-
-                drawLine(
-                    color = lineColor,
-                    start = Offset(0f, centerY),
-                    end = Offset(fieldWidth, centerY),
-                    strokeWidth = strokeWidth
-                )
-
-                drawCircle(
-                    color = lineColor,
-                    radius = fieldWidth * 0.13f,
-                    center = Offset(centerX, centerY),
-                    style = Stroke(width = strokeWidth)
-                )
-
-                drawCircle(
-                    color = lineColor,
-                    radius = 7.dp.toPx(),
-                    center = Offset(centerX, centerY)
-                )
-
-                val penaltyAreaWidth = fieldWidth * 0.58f
-                val penaltyAreaHeight = fieldHeight * 0.18f
-                val smallAreaWidth = fieldWidth * 0.28f
-                val smallAreaHeight = fieldHeight * 0.08f
-
-                drawRect(
-                    color = lineColor,
-                    topLeft = Offset((fieldWidth - penaltyAreaWidth) / 2f, 0f),
-                    size = Size(penaltyAreaWidth, penaltyAreaHeight),
-                    style = Stroke(width = strokeWidth)
-                )
-
-                drawRect(
-                    color = lineColor,
-                    topLeft = Offset((fieldWidth - penaltyAreaWidth) / 2f, fieldHeight - penaltyAreaHeight),
-                    size = Size(penaltyAreaWidth, penaltyAreaHeight),
-                    style = Stroke(width = strokeWidth)
-                )
-
-                drawRect(
-                    color = lineColor,
-                    topLeft = Offset((fieldWidth - smallAreaWidth) / 2f, 0f),
-                    size = Size(smallAreaWidth, smallAreaHeight),
-                    style = Stroke(width = strokeWidth)
-                )
-
-                drawRect(
-                    color = lineColor,
-                    topLeft = Offset((fieldWidth - smallAreaWidth) / 2f, fieldHeight - smallAreaHeight),
-                    size = Size(smallAreaWidth, smallAreaHeight),
-                    style = Stroke(width = strokeWidth)
-                )
-
-                drawLine(
-                    color = lineColor,
-                    start = Offset(fieldWidth * 0.38f, 0f),
-                    end = Offset(fieldWidth * 0.62f, 0f),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round
-                )
-
-                drawLine(
-                    color = lineColor,
-                    start = Offset(fieldWidth * 0.38f, fieldHeight),
-                    end = Offset(fieldWidth * 0.62f, fieldHeight),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round
-                )
-
-                drawCircle(
-                    color = lineColor,
-                    radius = 6.dp.toPx(),
-                    center = Offset(centerX, fieldHeight * 0.12f)
-                )
-
-                drawCircle(
-                    color = lineColor,
-                    radius = 6.dp.toPx(),
-                    center = Offset(centerX, fieldHeight * 0.88f)
-                )
-
-                drawArc(
-                    color = softLineColor,
-                    startAngle = 200f,
-                    sweepAngle = 140f,
-                    useCenter = false,
-                    topLeft = Offset(centerX - fieldWidth * 0.15f, penaltyAreaHeight - fieldWidth * 0.12f),
-                    size = Size(fieldWidth * 0.3f, fieldWidth * 0.24f),
-                    style = Stroke(width = thinStroke)
-                )
-
-                drawArc(
-                    color = softLineColor,
-                    startAngle = 20f,
-                    sweepAngle = 140f,
-                    useCenter = false,
-                    topLeft = Offset(centerX - fieldWidth * 0.15f, fieldHeight - penaltyAreaHeight - fieldWidth * 0.12f),
-                    size = Size(fieldWidth * 0.3f, fieldWidth * 0.24f),
-                    style = Stroke(width = thinStroke)
-                )
-            }
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 18.dp, vertical = 26.dp),
+                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "MY TEAM",
-                    color = Color.White,
+                    text = stringResource(R.string.my_team_title),
+                    color = FieldContent,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Black,
-                    letterSpacing = 2.sp
+                    modifier = Modifier.padding(top = FantasyDimens.screenVerticalPadding)
                 )
-                Text(
-                    text = "Formacion 4-3-3",
-                    color = Color.White.copy(alpha = 0.8f),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(modifier = Modifier.height(22.dp))
-                FormationRow(players = forwards)
-                Spacer(modifier = Modifier.height(34.dp))
-                FormationRow(players = midfielders)
-                Spacer(modifier = Modifier.height(36.dp))
-                FormationRow(players = defenders)
-                Spacer(modifier = Modifier.weight(1f))
-                PlayerItem(
-                    name = goalkeeper.name,
-                    position = goalkeeper.position
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(FantasyDimens.fieldHeight)
+                        .padding(FantasyDimens.contentPadding)
+                        .graphicsLayer {
+                            rotationX = 15f
+                            cameraDistance = 12f * density
+                        }
+                ) {
+                    FieldBackground()
+                    FormationOverlay(players)
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+                Button(
+                    onClick = {},
+                    modifier = Modifier.padding(
+                        start = FantasyDimens.contentPadding,
+                        end = FantasyDimens.contentPadding,
+                        bottom = FantasyDimens.screenVerticalPadding
+                    )
+                ) {
+                    Text(text = stringResource(R.string.my_team_button))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun FormationRow(players: List<PlayerUi>) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
+fun FieldBackground() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(FantasyDimens.fieldCornerRadius))
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(FieldGrassLight, FieldGrassDark)
+                )
+            )
+            .border(
+                FantasyDimens.fieldBorderWidth,
+                FieldBorder,
+                RoundedCornerShape(FantasyDimens.fieldCornerRadius)
+            )
     ) {
-        players.forEach { player ->
-            PlayerItem(
-                name = player.name,
-                position = player.position
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val stroke = FantasyDimens.fieldLineWidth.toPx()
+
+            drawLine(FieldLines, Offset(0f, h / 2), Offset(w, h / 2), strokeWidth = stroke)
+            drawCircle(FieldLines, radius = w * 0.15f, center = Offset(w / 2, h / 2), style = Stroke(stroke))
+            drawRect(FieldLines, Offset(w * 0.2f, 0f), Size(w * 0.6f, h * 0.15f), style = Stroke(stroke))
+            drawRect(FieldLines, Offset(w * 0.2f, h * 0.85f), Size(w * 0.6f, h * 0.15f), style = Stroke(stroke))
+            drawRect(FieldLines, Offset(w * 0.35f, 0f), Size(w * 0.3f, h * 0.07f), style = Stroke(stroke))
+            drawRect(FieldLines, Offset(w * 0.35f, h * 0.93f), Size(w * 0.3f, h * 0.07f), style = Stroke(stroke))
+        }
+    }
+}
+
+@Composable
+fun FormationOverlay(players: List<Player>) {
+    val forwards = players.filter { it.position in listOf("EI", "DC", "ED") }
+    val mids = players.filter { it.position in listOf("MC", "MCD", "MCO") }
+    val defs = players.filter { it.position in listOf("LI", "DFC", "LD") }
+    val gk = players.firstOrNull { it.position == "POR" }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(vertical = FantasyDimens.playerSectionVerticalPadding),
+        verticalArrangement = Arrangement.SpaceBetween,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset(
+                    x = LineOffsets.forwards.x,
+                    y = LineOffsets.forwards.y
+                ),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            forwards.forEach { player ->
+                val playerOffset = PlayerOffsets.forPlayer(player.name)
+                PlayerFicha(
+                    player = player,
+                    modifier = Modifier.offset(
+                        x = playerOffset.x,
+                        y = playerOffset.y
+                    )
+                )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset(
+                    x = LineOffsets.midfielders.x,
+                    y = LineOffsets.midfielders.y
+                ),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            mids.forEach { player ->
+                val playerOffset = PlayerOffsets.forPlayer(player.name)
+                PlayerFicha(
+                    player = player,
+                    modifier = Modifier.offset(
+                        x = playerOffset.x,
+                        y = playerOffset.y
+                    )
+                )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset(
+                    x = LineOffsets.defenders.x,
+                    y = LineOffsets.defenders.y
+                ),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            defs.forEach { player ->
+                val playerOffset = PlayerOffsets.forPlayer(player.name)
+                PlayerFicha(
+                    player = player,
+                    modifier = Modifier.offset(
+                        x = playerOffset.x,
+                        y = playerOffset.y
+                    )
+                )
+            }
+        }
+        gk?.let { player ->
+            val lineOffset = LineOffsets.goalkeeper
+            val playerOffset = PlayerOffsets.forPlayer(player.name)
+            PlayerFicha(
+                player = player,
+                modifier = Modifier.offset(
+                    x = lineOffset.x + playerOffset.x,
+                    y = lineOffset.y + playerOffset.y
+                )
             )
         }
     }
 }
 
 @Composable
-fun PlayerItem(name: String, position: String) {
+fun PlayerFicha(
+    player: Player,
+    modifier: Modifier = Modifier
+) {
     Column(
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            modifier = Modifier
-                .size(58.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.18f))
-                .border(2.dp, Color.White, CircleShape),
-            contentAlignment = Alignment.Center
+        Box(contentAlignment = Alignment.BottomCenter) {
+            AsyncImage(
+                model = "https://ui-avatars.com/api/?name=${player.name}&background=random&size=128",
+                contentDescription = stringResource(R.string.player_image_description, player.name),
+                modifier = Modifier
+                    .size(FantasyDimens.playerImageSize)
+                    .clip(CircleShape)
+                    .background(PlayerAvatarBackground)
+                    .border(FantasyDimens.playerImageBorder, PlayerBadgeBorder, CircleShape),
+                contentScale = ContentScale.Crop
+            )
+
+            Surface(
+                modifier = Modifier.offset(y = FantasyDimens.playerPointsOffset),
+                color = PlayerPointsBackground,
+                shape = CircleShape,
+                shadowElevation = 4.dp
+            ) {
+                Text(
+                    text = stringResource(R.string.player_points_value),
+                    color = FieldContent,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = FantasyDimens.playerPointsHorizontalPadding)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(FantasyDimens.playerInfoSpacing))
+
+        Surface(
+            color = PlayerLabelBackground,
+            shape = RoundedCornerShape(4.dp)
         ) {
             Text(
-                text = name.take(1).uppercase(),
-                color = Color.White,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 22.sp
+                text = player.name.uppercase(),
+                color = FieldContent,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(
+                    horizontal = FantasyDimens.playerNameHorizontalPadding,
+                    vertical = FantasyDimens.playerNameVerticalPadding
+                )
             )
         }
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = name,
-            color = Color.White,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-        Text(
-            text = position,
-            color = Color(0xFFE9F76B),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold
-        )
     }
 }
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun MyTeamScreenPreview() {
-    MyTeamScreen()
+    FantasyTheme(dynamicColor = false) {
+        MyTeamScreen(
+            players = listOf(
+                Player("Mastantuono", "EI", "River Plate"),
+                Player("Borja", "DC", "River Plate"),
+                Player("Mura", "ED", "Racing Club"),
+                Player("Maroni", "MC", "Independiente"),
+                Player("Nardoni", "MCD", "Racing Club"),
+                Player("Braida", "MCO", "San Lorenzo"),
+                Player("Blanco", "LI", "Boca Juniors"),
+                Player("Lollo", "DFC", "Racing Club"),
+                Player("Rojo", "DFC", "Boca Juniors"),
+                Player("Tripichio", "LD", "San Lorenzo"),
+                Player("Armani", "POR", "River Plate")
+            )
+        )
+    }
+}
+
+private object LineOffsets {
+    val forwards = DpOffset(x = 0.dp, y = 50.dp)
+    val midfielders = DpOffset(x = 0.dp, y = 80.dp)
+    val defenders = DpOffset(x = 0.dp, y = 70.dp)
+    val goalkeeper = DpOffset(x = 0.dp, y = 10.dp)
+}
+
+private object PlayerOffsets {
+    private val offsets = mapOf(
+        "Mastantuono" to DpOffset(x = 0.dp, y = 0.dp),
+        "Borja" to DpOffset(x = -10.dp, y = -40.dp),
+        "Mura" to DpOffset(x = 0.dp, y = 0.dp),
+        "Maroni" to DpOffset(x = 5.dp, y = 0.dp),
+        "Nardoni" to DpOffset(x = 0.dp, y = -50.dp),
+        "Braida" to DpOffset(x = -5.dp, y = 0.dp),
+        "Blanco" to DpOffset(x = 0.dp, y = -20.dp),
+        "Lollo" to DpOffset(x = 0.dp, y = 0.dp),
+        "Rojo" to DpOffset(x = 0.dp, y = 0.dp),
+        "Tripichio" to DpOffset(x = 0.dp, y = -20.dp),
+        "Armani" to DpOffset(x = 0.dp, y = 0.dp)
+    )
+
+    fun forPlayer(name: String): DpOffset = offsets[name] ?: DpOffset(0.dp, 0.dp)
 }

@@ -12,7 +12,9 @@ import androidx.navigation.compose.rememberNavController
 import com.example.fantasy.ui.AppNavigation
 import com.example.fantasy.ui.MyBottomBar
 import com.example.fantasy.ui.theme.FantasyTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

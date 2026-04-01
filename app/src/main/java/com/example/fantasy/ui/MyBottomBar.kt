@@ -12,10 +12,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.fantasy.R
 import com.example.fantasy.ui.screens.Screens
 import com.example.fantasy.ui.theme.FantasyTheme
 
@@ -23,13 +25,13 @@ import com.example.fantasy.ui.theme.FantasyTheme
 private data class BottomNavItem(
     val screen: Screens,
     val icon: ImageVector,
-    val label: String
+    val labelRes: Int
 )
 
 private val bottomNavItems = listOf(
-    BottomNavItem(Screens.Field, Icons.Default.Home, "Field"),
-    BottomNavItem(Screens.Results, Icons.Default.Star, "Results"),
-    BottomNavItem(Screens.Profile, Icons.Default.Person, "Profile")
+    BottomNavItem(Screens.Field, Icons.Default.Home, R.string.bottom_nav_field),
+    BottomNavItem(Screens.Results, Icons.Default.Star, R.string.bottom_nav_results),
+    BottomNavItem(Screens.Profile, Icons.Default.Person, R.string.bottom_nav_profile)
 )
 
 @Composable
@@ -40,16 +42,17 @@ private fun MyBottomBarContent(
 ) {
     NavigationBar(modifier = modifier) {
         bottomNavItems.forEach { item ->
+            val label = stringResource(item.labelRes)
             NavigationBarItem(
                 selected = currentDestination?.route == item.screen.route,
                 onClick = { onNavigate(item.screen.route) },
                 icon = {
                     Icon(
                         imageVector = item.icon,
-                        contentDescription = item.label
+                        contentDescription = label
                     )
                 },
-                label = { Text(text = item.label) }
+                label = { Text(text = label) }
             )
         }
     }

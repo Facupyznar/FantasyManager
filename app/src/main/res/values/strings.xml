@@ -1,3 +1,26 @@
 <resources>
-    <string name="app_name">Fantasy</string>
+    <string name="app_name">Fantasy Futbol</string>
+    <string name="my_team_title">Cancha principal</string>
+    <string name="my_team_button">Guardar equipo</string>
+    <string name="player_image_description">Jugador %1$s</string>
+    <string name="player_points_value">8</string>
+    <string name="bottom_nav_field">Cancha</string>
+    <string name="bottom_nav_results">Resultados</string>
+    <string name="bottom_nav_profile">Perfil</string>
+    <string name="results_title">Resultados</string>
+    <string name="results_tab_real_matches">Fecha</string>
+    <string name="results_tab_user_ranking">Ranking Usuarios</string>
+    <string name="results_matchday_title">Fecha %1$d</string>
+    <string name="results_match_separator">VS</string>
+    <string name="results_home_team_icon_description">Escudo local</string>
+    <string name="results_away_team_icon_description">Escudo visitante</string>
+    <string name="results_user_avatar_description">Avatar del usuario</string>
+    <string name="results_points_value">%1$d pts</string>
+    <string name="profile_title">Mi perfil</string>
+    <string name="profile_total_points">Puntos Totales</string>
+    <string name="profile_global_position">Posición Global</string>
+    <string name="profile_rank_label">Rango</string>
+    <string name="profile_edit_button">Editar Perfil</string>
+    <string name="profile_logout_button">Cerrar Sesión</string>
+    <string name="profile_avatar_content_description">Avatar del usuario</string>
 </resources>
