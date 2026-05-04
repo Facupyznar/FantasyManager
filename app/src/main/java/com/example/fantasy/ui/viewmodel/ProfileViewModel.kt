@@ -1,11 +1,15 @@
 package com.example.fantasy.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.fantasy.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class ProfileUiState(
     val name: String,
@@ -15,15 +19,52 @@ data class ProfileUiState(
 )
 
 @HiltViewModel
-class ProfileViewModel @Inject constructor() : ViewModel() {
+class ProfileViewModel @Inject constructor(
+    private val authRepository: AuthRepository
+) : ViewModel() {
     private val _uiState = MutableStateFlow(
         ProfileUiState(
-            name = "Facundo Pyznar",
-            rank = "MVP del Clausura",
-            totalPoints = 1248,
-            globalPosition = 37
+            name = "",
+            rank = "",
+            totalPoints = 0,
+            globalPosition = 0
         )
     )
 
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            authRepository.activeUser
+                .combine(authRepository.observeUsers()) { user, users ->
+                    val globalPosition = user?.let { activeUser ->
+                        users.indexOfFirst { it.id == activeUser.id }
+                            .takeIf { it >= 0 }
+                            ?.plus(1)
+                            ?: 0
+                    } ?: 0
+                    ProfileUiState(
+                        name = user?.name.orEmpty(),
+                        rank = rankForPoints(user?.totalPoints ?: 0),
+                        totalPoints = user?.totalPoints ?: 0,
+                        globalPosition = globalPosition
+                    )
+                }
+                .collect { uiState ->
+                    _uiState.value = uiState
+                }
+        }
+    }
+
+    fun logout() {
+        authRepository.logout()
+    }
+
+    private fun rankForPoints(totalPoints: Int): String =
+        when {
+            totalPoints >= 80 -> "Elite Manager"
+            totalPoints >= 40 -> "Pro Manager"
+            totalPoints >= 15 -> "Gold Manager"
+            else -> "Rookie Manager"
+        }
 }

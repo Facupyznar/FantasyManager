@@ -9,10 +9,13 @@ import com.example.fantasy.ui.screens.MyTeamRoute
 import com.example.fantasy.ui.screens.ProfileRoute
 import com.example.fantasy.ui.screens.ResultsRoute
 import com.example.fantasy.ui.screens.Screens
+import com.example.fantasy.ui.theme.AppThemeMode
 
 @Composable
 fun AppNavigation(
     navController: NavHostController,
+    themeMode: AppThemeMode = AppThemeMode.Dark,
+    onThemeModeChange: (AppThemeMode) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -27,7 +30,10 @@ fun AppNavigation(
             ResultsRoute()
         }
         composable(route = Screens.Profile.route) {
-            ProfileRoute()
+            ProfileRoute(
+                themeMode = themeMode,
+                onThemeModeChange = onThemeModeChange
+            )
         }
     }
 }

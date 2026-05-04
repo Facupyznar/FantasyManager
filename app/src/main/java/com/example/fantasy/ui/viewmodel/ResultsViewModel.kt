@@ -1,11 +1,16 @@
 package com.example.fantasy.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.fantasy.data.repository.AuthRepository
+import com.example.fantasy.data.repository.PlayerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class RealMatchUiModel(
     val matchday: Int,
@@ -23,27 +28,48 @@ data class UserRankingUiModel(
 )
 
 @HiltViewModel
-class ResultsViewModel @Inject constructor() : ViewModel() {
-    private val _realMatches = MutableStateFlow(
-        listOf(
-            RealMatchUiModel(3, "River Plate", "Racing Club", 2, 1),
-            RealMatchUiModel(3, "Boca Juniors", "San Lorenzo", 1, 1),
-            RealMatchUiModel(2, "Independiente", "Estudiantes", 3, 2),
-            RealMatchUiModel(2, "Rosario Central", "Newell's", 0, 0),
-            RealMatchUiModel(1, "Lanus", "Velez", 1, 2),
-            RealMatchUiModel(1, "Huracan", "Talleres", 2, 2)
-        )
-    )
+class ResultsViewModel @Inject constructor(
+    private val authRepository: AuthRepository,
+    private val playerRepository: PlayerRepository
+) : ViewModel() {
+    private val _realMatches = MutableStateFlow<List<RealMatchUiModel>>(emptyList())
     val realMatches: StateFlow<List<RealMatchUiModel>> = _realMatches.asStateFlow()
 
-    private val _userRanking = MutableStateFlow(
-        listOf(
-            UserRankingUiModel(1, "La Maquina", 86, false),
-            UserRankingUiModel(2, "Facundo Pyznar", 81, true),
-            UserRankingUiModel(3, "Pipa FC", 77, false),
-            UserRankingUiModel(4, "Gambeta Team", 74, false),
-            UserRankingUiModel(5, "Tiki Taka Sur", 69, false)
-        )
-    )
+    private val _userRanking = MutableStateFlow<List<UserRankingUiModel>>(emptyList())
     val userRanking: StateFlow<List<UserRankingUiModel>> = _userRanking.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            playerRepository.observeMatches().collect { matches ->
+                _realMatches.value = matches.map { match ->
+                    RealMatchUiModel(
+                        matchday = match.matchday,
+                        homeTeam = match.homeTeam,
+                        awayTeam = match.awayTeam,
+                        homeGoals = match.homeGoals,
+                        awayGoals = match.awayGoals
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            authRepository.observeUsers()
+                .combine(authRepository.activeUser) { users, activeUser ->
+                    users.mapIndexed { index, user ->
+                    UserRankingUiModel(
+                        position = index + 1,
+                        userName = user.name,
+                        matchdayPoints = user.totalPoints,
+                        isCurrentUser = activeUser?.id == user.id
+                    )
+                }
+                }
+                .collect { ranking ->
+                    _userRanking.value = ranking
+                }
+        }
+        viewModelScope.launch {
+            runCatching { playerRepository.refreshResults() }
+        }
+    }
 }

@@ -16,16 +16,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -41,19 +39,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.fantasy.R
+import com.example.fantasy.ui.theme.FantasyDimens
 import com.example.fantasy.ui.theme.FantasyTheme
-import com.example.fantasy.ui.theme.FieldBackgroundDark
-import com.example.fantasy.ui.theme.FieldContent
+import com.example.fantasy.ui.theme.FantasyThemeExtras
+import com.example.fantasy.ui.theme.TeamBocaPrimary
+import com.example.fantasy.ui.theme.TeamBocaSecondary
+import com.example.fantasy.ui.theme.TeamFallbackDeep
+import com.example.fantasy.ui.theme.TeamFallbackPrimary
+import com.example.fantasy.ui.theme.TeamIndependientePrimary
+import com.example.fantasy.ui.theme.TeamIndependienteSecondary
+import com.example.fantasy.ui.theme.TeamRacingPrimary
+import com.example.fantasy.ui.theme.TeamRacingSecondary
+import com.example.fantasy.ui.theme.TeamRiverPrimary
+import com.example.fantasy.ui.theme.TeamRiverSecondary
+import com.example.fantasy.ui.theme.TeamSanLorenzoPrimary
+import com.example.fantasy.ui.theme.TeamSanLorenzoSecondary
 import com.example.fantasy.ui.viewmodel.RealMatchUiModel
 import com.example.fantasy.ui.viewmodel.ResultsViewModel
 import com.example.fantasy.ui.viewmodel.UserRankingUiModel
@@ -79,33 +89,25 @@ fun ResultsScreen(
     modifier: Modifier = Modifier
 ) {
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val tabs = listOf(
-        stringResource(R.string.results_tab_real_matches),
-        stringResource(R.string.results_tab_user_ranking)
-    )
+    val colorScheme = MaterialTheme.colorScheme
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = FieldBackgroundDark
+        containerColor = colorScheme.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(FieldBackgroundDark)
+                .background(colorScheme.background)
                 .padding(innerPadding)
         ) {
-            Text(
-                text = stringResource(R.string.results_title),
-                color = FieldContent,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp)
-            )
+            ResultsHeader()
 
             TabRow(
                 selectedTabIndex = selectedTabIndex,
-                containerColor = FieldBackgroundDark,
+                containerColor = colorScheme.background,
                 contentColor = ResultsAccent,
+                divider = {},
                 indicator = { tabPositions ->
                     TabRowDefaults.SecondaryIndicator(
                         modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
@@ -113,229 +115,332 @@ fun ResultsScreen(
                     )
                 }
             ) {
-                tabs.forEachIndexed { index, title ->
-                    Tab(
-                        selected = selectedTabIndex == index,
-                        onClick = { selectedTabIndex = index },
-                        text = {
-                            Text(
-                                text = title,
-                                fontWeight = FontWeight.Bold
-                            )
-                        },
-                        selectedContentColor = ResultsAccent,
-                        unselectedContentColor = FieldContent.copy(alpha = 0.6f)
-                    )
-                }
+                Tab(
+                    selected = selectedTabIndex == 0,
+                    onClick = { selectedTabIndex = 0 },
+                    selectedContentColor = colorScheme.onBackground,
+                    unselectedContentColor = colorScheme.onBackground.copy(alpha = 0.45f),
+                    text = { Text(stringResource(R.string.results_tab_matches), fontWeight = FontWeight.SemiBold) }
+                )
+                Tab(
+                    selected = selectedTabIndex == 1,
+                    onClick = { selectedTabIndex = 1 },
+                    selectedContentColor = colorScheme.onBackground,
+                    unselectedContentColor = colorScheme.onBackground.copy(alpha = 0.45f),
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.EmojiEvents,
+                            contentDescription = null,
+                            tint = if (selectedTabIndex == 1) ResultsAccent else colorScheme.onBackground.copy(alpha = 0.45f)
+                        )
+                    },
+                    text = { Text(stringResource(R.string.results_tab_ranking), fontWeight = FontWeight.SemiBold) }
+                )
             }
 
-            when (selectedTabIndex) {
-                0 -> RealMatchesList(realMatches = realMatches)
-                else -> UserRankingList(userRanking = userRanking)
+            if (selectedTabIndex == 0) {
+                RealMatchesList(realMatches)
+            } else {
+                UserRankingList(userRanking)
             }
+        }
+    }
+}
+
+@Composable
+private fun ResultsHeader() {
+    val colorScheme = MaterialTheme.colorScheme
+    val uiColors = FantasyThemeExtras.colors
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = FantasyDimens.screenHorizontalPadding, vertical = FantasyDimens.screenVerticalPadding),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Spacer(modifier = Modifier.width(FantasyDimens.iconButtonSize))
+        Text(
+            text = stringResource(R.string.results_title),
+            color = colorScheme.onBackground,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Box(
+            modifier = Modifier
+                .size(FantasyDimens.iconButtonSize)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(uiColors.overlaySubtle)
+                .border(1.dp, uiColors.overlayMedium, androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.CalendarMonth,
+                contentDescription = null,
+                tint = colorScheme.onBackground
+            )
         }
     }
 }
 
 @Composable
 private fun RealMatchesList(realMatches: List<RealMatchUiModel>) {
-    val matchesByDate = realMatches
-        .groupBy { it.matchday }
-        .toSortedMap(compareByDescending { it })
-
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(horizontal = FantasyDimens.contentPadding, vertical = FantasyDimens.contentPadding),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        matchesByDate.forEach { (matchday, matches) ->
-            item(key = "matchday_$matchday") {
-                MatchdayHeader(matchday = matchday)
-            }
-            itemsIndexed(
-                items = matches,
-                key = { index, match -> "${matchday}_${match.homeTeam}_${match.awayTeam}_$index" }
-            ) { _, match ->
-                MatchCard(match = match)
-            }
+        items(realMatches) { match ->
+            MatchCard(match)
         }
     }
 }
 
 @Composable
-private fun MatchdayHeader(matchday: Int) {
-    Text(
-        text = stringResource(R.string.results_matchday_title, matchday),
-        color = ResultsAccent,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp, start = 4.dp)
-    )
-}
-
-@Composable
 private fun MatchCard(match: RealMatchUiModel) {
+    val colorScheme = MaterialTheme.colorScheme
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = ResultsCardColor),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(FantasyDimens.cardCornerRadius)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+                .padding(horizontal = 18.dp, vertical = 22.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End
-            ) {
-                Icon(
-                    imageVector = Icons.Default.SportsSoccer,
-                    contentDescription = stringResource(R.string.results_home_team_icon_description),
-                    tint = ResultsAccent,
-                    modifier = Modifier.size(22.dp)
-                )
-                Spacer(modifier = Modifier.size(10.dp))
-                Text(
-                    text = match.homeTeam,
-                    color = FieldContent,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.End,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.size(10.dp))
-                Text(
-                    text = match.homeGoals.toString(),
-                    color = ResultsAccent,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.width(24.dp)
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.results_match_separator),
-                color = FieldContent.copy(alpha = 0.7f),
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 14.dp)
+            TeamSide(
+                team = match.homeTeam,
+                modifier = Modifier.weight(1f)
             )
 
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start
+            Column(
+                modifier = Modifier.padding(horizontal = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Box(
+                    modifier = Modifier
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(FantasyDimens.pillCornerRadius))
+                        .background(ResultsAccent.copy(alpha = 0.12f))
+                ) {
+                    Text(
+                        text = stringResource(R.string.results_matchday_title, match.matchday),
+                        color = ResultsAccent,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(
+                            horizontal = FantasyDimens.matchdayChipHorizontal,
+                            vertical = FantasyDimens.matchdayChipVertical
+                        )
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = match.homeGoals.toString(),
+                        color = colorScheme.onSurface,
+                        fontSize = 36.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                    Text(
+                        text = "-",
+                        color = colorScheme.onSurface.copy(alpha = 0.35f),
+                        fontSize = 24.sp,
+                        modifier = Modifier.padding(horizontal = 10.dp)
+                    )
+                    Text(
+                        text = match.awayGoals.toString(),
+                        color = colorScheme.onSurface,
+                        fontSize = 36.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = match.awayGoals.toString(),
-                    color = ResultsAccent,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.width(24.dp)
-                )
-                Spacer(modifier = Modifier.size(10.dp))
-                Text(
-                    text = match.awayTeam,
-                    color = FieldContent,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Start,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.size(10.dp))
-                Icon(
-                    imageVector = Icons.Default.SportsSoccer,
-                    contentDescription = stringResource(R.string.results_away_team_icon_description),
-                    tint = ResultsAccent,
-                    modifier = Modifier.size(22.dp)
+                    text = stringResource(R.string.results_match_status_final),
+                    color = colorScheme.onSurface.copy(alpha = 0.45f),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
+
+            TeamSide(
+                team = match.awayTeam,
+                modifier = Modifier.weight(1f)
+            )
         }
+    }
+}
+
+@Composable
+private fun TeamSide(
+    team: String,
+    modifier: Modifier = Modifier
+) {
+    val colors = resultTeamColors(team)
+    val colorScheme = MaterialTheme.colorScheme
+    val uiColors = FantasyThemeExtras.colors
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(FantasyDimens.resultTeamBadgeSize)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(Brush.linearGradient(colors))
+                .border(1.dp, uiColors.overlayMedium, androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = resultTeamInitials(team),
+                color = colorScheme.onPrimary,
+                fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center,
+                fontSize = 13.sp
+            )
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = team,
+            color = colorScheme.onSurface,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
 @Composable
 private fun UserRankingList(userRanking: List<UserRankingUiModel>) {
+    val colorScheme = MaterialTheme.colorScheme
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = FantasyDimens.contentPadding, vertical = FantasyDimens.contentPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(R.string.results_global_league),
+                    color = colorScheme.onSurface.copy(alpha = 0.55f),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Box(
+                    modifier = Modifier
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(FantasyDimens.pillCornerRadius))
+                        .background(ResultsAccent.copy(alpha = 0.12f))
+                ) {
+                    Text(
+                        text = stringResource(R.string.results_current_matchday),
+                        color = ResultsAccent,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(
+                            horizontal = FantasyDimens.matchdayChipHorizontal,
+                            vertical = FantasyDimens.matchdayChipVertical
+                        )
+                    )
+                }
+            }
+        }
+
         items(userRanking) { user ->
-            RankingCard(user = user)
+            RankingCard(user)
         }
     }
 }
 
 @Composable
 private fun RankingCard(user: UserRankingUiModel) {
-    val containerColor = if (user.isCurrentUser) CurrentUserBackground else ResultsCardColor
-    val borderColor = if (user.isCurrentUser) ResultsAccent else Color.Transparent
-
+    val isCurrentUser = user.isCurrentUser
+    val colorScheme = MaterialTheme.colorScheme
+    val uiColors = FantasyThemeExtras.colors
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.5.dp, borderColor, RoundedCornerShape(20.dp)),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            .border(
+                width = if (isCurrentUser) 1.5.dp else 0.dp,
+                color = if (isCurrentUser) CurrentUserBorder else Color.Transparent,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
+            ),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isCurrentUser) CurrentUserCard else ResultsCardColor
+        ),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = user.position.toString(),
-                color = ResultsAccent,
+                color = if (user.position <= 3) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.45f),
                 fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.size(28.dp)
+                fontWeight = FontWeight.Black,
+                modifier = Modifier.width(28.dp)
             )
 
             Box(
                 modifier = Modifier
                     .padding(start = 12.dp)
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(AvatarBackground),
+                    .size(FantasyDimens.rankingAvatarSize)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(uiColors.overlaySubtle),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = if (user.position == 1) Icons.Default.EmojiEvents else Icons.Default.Star,
-                    contentDescription = stringResource(R.string.results_user_avatar_description),
-                    tint = ResultsAccent,
-                    modifier = Modifier.size(20.dp)
+                    contentDescription = null,
+                    tint = ResultsAccent
                 )
             }
 
-            Text(
-                text = user.userName,
-                color = FieldContent,
-                fontSize = 16.sp,
-                fontWeight = if (user.isCurrentUser) FontWeight.Bold else FontWeight.Medium,
+            Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = 12.dp)
-            )
+                    .padding(start = 14.dp)
+            ) {
+                Text(
+                    text = user.userName,
+                    color = colorScheme.onSurface,
+                    fontSize = 16.sp,
+                    fontWeight = if (isCurrentUser) FontWeight.Bold else FontWeight.Medium
+                )
+                if (isCurrentUser) {
+                    Text(
+                        text = stringResource(R.string.results_current_user_position),
+                        color = CurrentUserBorder,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
 
-            Text(
-                text = stringResource(R.string.results_points_value, user.matchdayPoints),
-                color = ResultsAccent,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = user.matchdayPoints.toString(),
+                    color = if (isCurrentUser) colorScheme.onSurface else ResultsAccent,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Black
+                )
+                Text(
+                    text = stringResource(R.string.results_points_abbreviation),
+                    color = colorScheme.onSurface.copy(alpha = 0.45f),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }
@@ -359,7 +464,28 @@ private fun ResultsScreenPreview() {
     }
 }
 
-private val ResultsAccent = Color(0xFFE9F76B)
-private val ResultsCardColor = Color(0xFF171B18)
-private val AvatarBackground = Color(0xFF232925)
-private val CurrentUserBackground = Color(0xFF3E9D4A)
+private fun resultTeamInitials(team: String): String = team
+    .split(" ")
+    .take(2)
+    .joinToString("") { it.take(1).uppercase() }
+
+private fun resultTeamColors(team: String): List<Color> = when (team) {
+    "River Plate" -> listOf(TeamRiverPrimary, TeamRiverSecondary)
+    "Boca Juniors" -> listOf(TeamBocaPrimary, TeamBocaSecondary)
+    "Racing Club" -> listOf(TeamRacingPrimary, TeamRacingSecondary)
+    "Independiente" -> listOf(TeamIndependientePrimary, TeamIndependienteSecondary)
+    "San Lorenzo" -> listOf(TeamSanLorenzoPrimary, TeamSanLorenzoSecondary)
+    else -> listOf(TeamFallbackPrimary, TeamFallbackDeep)
+}
+
+private val ResultsAccent
+    @Composable get() = FantasyThemeExtras.colors.accent
+
+private val ResultsCardColor
+    @Composable get() = FantasyThemeExtras.colors.card
+
+private val CurrentUserCard
+    @Composable get() = FantasyThemeExtras.colors.highlightCard
+
+private val CurrentUserBorder
+    @Composable get() = FantasyThemeExtras.colors.highlightBorder
