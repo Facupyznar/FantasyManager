@@ -61,6 +61,7 @@ fun LoginRoute(
         onLogin = viewModel::login,
         onCreateUser = viewModel::createUser,
         onBiometricLogin = { activity?.let(viewModel::loginWithBiometrics) },
+        onGoogleLogin = { activity?.let(viewModel::loginWithGoogle) },
         modifier = modifier
     )
 }
@@ -73,6 +74,7 @@ fun LoginScreen(
     onLogin: () -> Unit,
     onCreateUser: () -> Unit,
     onBiometricLogin: () -> Unit,
+    onGoogleLogin: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -158,6 +160,17 @@ fun LoginScreen(
                 shape = RoundedCornerShape(18.dp)
             ) {
                 Text(text = stringResource(R.string.login_create_user_button))
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Button(
+                onClick = onGoogleLogin,
+                enabled = !uiState.isLoading && !uiState.isBiometricAuthenticating,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Text(text = stringResource(R.string.login_google_button))
             }
 
             Spacer(modifier = Modifier.height(16.dp))

@@ -3,6 +3,7 @@ package com.example.fantasy.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fantasy.data.repository.AuthRepository
+import com.example.fantasy.notification.NotificationScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.combine
@@ -20,7 +21,8 @@ data class ProfileUiState(
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val notificationScheduler: NotificationScheduler
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         ProfileUiState(
@@ -59,6 +61,8 @@ class ProfileViewModel @Inject constructor(
     fun logout() {
         authRepository.logout()
     }
+
+    fun scheduleTeamReminder() = notificationScheduler.scheduleReminder()
 
     private fun rankForPoints(totalPoints: Int): String =
         when {

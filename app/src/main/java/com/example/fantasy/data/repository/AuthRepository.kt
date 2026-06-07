@@ -85,6 +85,23 @@ class AuthRepository @Inject constructor(
         return createdUser
     }
 
+    suspend fun loginWithGoogle(email: String, displayName: String): UserEntity {
+        val key = email.trim().ifBlank { displayName.trim() }
+        val existing = userDao.getUserByName(key)
+        val user = existing ?: userDao.getUserById(
+            userDao.insertUser(
+                UserEntity(
+                    name = key,
+                    password = GOOGLE_SENTINEL,
+                    totalPoints = 0,
+                    lastLoginAt = currentTimestamp()
+                )
+            )
+        )!!
+        registerSuccessfulLogin(user.id)
+        return user
+    }
+
     suspend fun hasLastLoggedInUser(): Boolean = userDao.getLastLoggedInUser() != null
 
     private suspend fun registerSuccessfulLogin(userId: Long) {
@@ -100,5 +117,9 @@ class AuthRepository @Inject constructor(
 
     fun logout() {
         activeUserId.value = null
+    }
+
+    companion object {
+        private const val GOOGLE_SENTINEL = "__google__"
     }
 }

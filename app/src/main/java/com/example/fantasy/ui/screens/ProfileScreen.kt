@@ -1,5 +1,10 @@
 package com.example.fantasy.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +28,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.MilitaryTech
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
@@ -42,11 +48,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.fantasy.R
 import com.example.fantasy.ui.theme.AppThemeMode
@@ -71,6 +79,7 @@ fun ProfileRoute(
         onThemeModeChange = onThemeModeChange,
         onLogout = viewModel::logout,
         onSwitchUser = {},
+        onScheduleReminder = viewModel::scheduleTeamReminder,
         modifier = modifier
     )
 }
@@ -82,6 +91,7 @@ fun ProfileScreen(
     onThemeModeChange: (AppThemeMode) -> Unit,
     onLogout: () -> Unit,
     onSwitchUser: () -> Unit,
+    onScheduleReminder: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -149,6 +159,10 @@ fun ProfileScreen(
                 themeMode = themeMode,
                 onThemeModeChange = onThemeModeChange
             )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            NotificationsSection(onScheduleReminder = onScheduleReminder)
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -458,6 +472,65 @@ private fun ThemeSegment(
     }
 }
 
+@Composable
+private fun NotificationsSection(
+    onScheduleReminder: () -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val uiColors = FantasyThemeExtras.colors
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            onScheduleReminder()
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.profile_notifications_title),
+            color = colorScheme.onBackground,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Button(
+            onClick = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    onScheduleReminder()
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(FantasyDimens.buttonCornerRadius),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = uiColors.card,
+                contentColor = colorScheme.onSurface
+            ),
+            border = androidx.compose.foundation.BorderStroke(1.dp, uiColors.overlayMedium)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Notifications,
+                contentDescription = null,
+                tint = uiColors.accent,
+                modifier = Modifier.padding(end = 8.dp)
+            )
+            Text(
+                text = stringResource(R.string.profile_notifications_button),
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun ProfileScreenPreview() {
@@ -472,7 +545,8 @@ private fun ProfileScreenPreview() {
             themeMode = AppThemeMode.Dark,
             onThemeModeChange = {},
             onLogout = {},
-            onSwitchUser = {}
+            onSwitchUser = {},
+            onScheduleReminder = {}
         )
     }
 }

@@ -51,6 +51,7 @@
     <string name="results_current_user_position">Tu posición</string>
     <string name="results_points_abbreviation">PTS</string>
     <string name="results_match_separator">VS</string>
+    <string name="results_score_separator">-</string>
     <string name="results_home_team_icon_description">Escudo local</string>
     <string name="results_away_team_icon_description">Escudo visitante</string>
     <string name="results_user_avatar_description">Avatar del usuario</string>
@@ -75,4 +76,12 @@
     <string name="login_button">Entrar</string>
     <string name="login_create_user_button">Crear Usuario</string>
     <string name="login_biometric_button">Entrar con biometría</string>
+    <string name="login_google_button">Continuar con Google</string>
+    <string name="google_server_id" translatable="false">571387773383-qrie01gse61lnhabifh03giv58nel8c7.apps.googleusercontent.com</string>
+    <string name="notification_channel_name">Recordatorios</string>
+    <string name="notification_channel_description">Recordatorios para armar tu equipo antes de la fecha</string>
+    <string name="notification_reminder_title">¡Armá tu equipo!</string>
+    <string name="notification_reminder_text">No te olvides de armar tu equipo antes de que cierre la fecha.</string>
+    <string name="profile_notifications_title">Notificaciones</string>
+    <string name="profile_notifications_button">Recordarme armar el equipo</string>
 </resources>

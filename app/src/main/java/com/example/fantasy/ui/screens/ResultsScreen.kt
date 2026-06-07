@@ -245,7 +245,7 @@ private fun MatchCard(match: RealMatchUiModel) {
                         fontWeight = FontWeight.Black
                     )
                     Text(
-                        text = "-",
+                        text = stringResource(R.string.results_score_separator),
                         color = colorScheme.onSurface.copy(alpha = 0.35f),
                         fontSize = 24.sp,
                         modifier = Modifier.padding(horizontal = 10.dp)

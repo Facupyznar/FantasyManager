@@ -7,6 +7,7 @@ import com.example.fantasy.data.local.UserEntity
 import com.example.fantasy.data.repository.AuthRepository
 import com.example.fantasy.security.BiometricAuthenticator
 import com.example.fantasy.security.BiometricAvailability
+import com.example.fantasy.security.GoogleAuthManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,7 @@ class LoginViewModel @Inject constructor(
     private val authRepository: AuthRepository
 ) : ViewModel() {
     private val biometricAuthenticator = BiometricAuthenticator()
+    private val googleAuthManager = GoogleAuthManager()
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
@@ -126,6 +128,25 @@ class LoginViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     errorMessage = "Ese usuario ya existe"
+                )
+            }
+        }
+    }
+
+    fun loginWithGoogle(activity: FragmentActivity) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                errorMessage = null,
+                biometricMessage = null
+            )
+            runCatching {
+                val googleUser = googleAuthManager.signIn(activity)
+                authRepository.loginWithGoogle(googleUser.email, googleUser.displayName)
+            }.onFailure { throwable ->
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = throwable.message ?: "No se pudo iniciar sesión con Google"
                 )
             }
         }
