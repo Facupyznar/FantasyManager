@@ -68,6 +68,13 @@
     <string name="profile_logout_button">Log Out</string>
     <string name="profile_switch_user_button">Switch User</string>
     <string name="profile_avatar_content_description">User avatar</string>
+    <string name="profile_switch_dialog_title">Switch user</string>
+    <string name="profile_switch_dialog_empty">No other users yet</string>
+    <string name="profile_switch_current_tag">Current</string>
+    <string name="profile_edit_dialog_title">Edit name</string>
+    <string name="profile_edit_name_label">Name</string>
+    <string name="profile_dialog_save">Save</string>
+    <string name="profile_dialog_cancel">Cancel</string>
     <string name="my_team_filter_all">All</string>
     <string name="login_title">Fantasy Football</string>
     <string name="login_subtitle">Sign in with an existing profile or create a new one</string>
